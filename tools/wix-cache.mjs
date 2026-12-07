@@ -19,3 +19,11 @@ const out = JSON.stringify({dataItems: items}) + '\n';
 const old = existsSync('wix-cache.json') ? readFileSync('wix-cache.json', 'utf8') : '';
 if (out !== old) { writeFileSync('wix-cache.json', out); console.log('Đã cập nhật', items.length, 'bài'); }
 else console.log('Không đổi', items.length, 'bài');
+
+// Bản sao bài trong Google Sheet (Lời ngỏ, Thông điệp…) để dùng khi máy người xem không mở được Google
+const SHEET = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vSvooM_kE-fnZ9lKEOgLD8EZ8MwnpWBaRn75ULzOk-RWE3ua2rIhd0OvM9p8XiQ7L85JAFVxey7Rq40/pub?gid=1537280693&single=true&output=csv';
+const csv = await fetch(SHEET).then(r => r.ok ? r.text() : '');
+if (csv && csv.startsWith('Mã trang')) {
+  const o2 = existsSync('sheet-cache.csv') ? readFileSync('sheet-cache.csv', 'utf8') : '';
+  if (csv !== o2) { writeFileSync('sheet-cache.csv', csv); console.log('Đã cập nhật sheet-cache.csv'); }
+}

@@ -1822,8 +1822,9 @@ async function loadArticles(){
   try {
     let n = 0;
     try {
-      const r = await fetch(ART_CSV, {cache: 'no-store'});
-      if (r.ok) { const rows = parseCSV(await r.text()).slice(1).filter(x => /^p\d+$/.test((x[0] || '').trim())); rows.forEach(x => { try { applyArticle(x); } catch (err) { console.warn("Bài Sheet lỗi", x[0], err); } }); n += rows.length; }
+      let r = await fetch(ART_CSV, {cache: 'no-store'}).catch(() => null);
+      if (!r || !r.ok) r = await fetch('sheet-cache.csv?t=' + Math.floor(Date.now() / 300000)).catch(() => null);   // dự phòng khi không mở được Google
+      if (r && r.ok) { const rows = parseCSV(await r.text()).slice(1).filter(x => /^p\d+$/.test((x[0] || '').trim())); rows.forEach(x => { try { applyArticle(x); } catch (err) { console.warn("Bài Sheet lỗi", x[0], err); } }); n += rows.length; }
     } catch {}
     n += await loadWix();          // bài trên Wix ghi đè bài cùng mã trang trong Sheet
     if (!n) return;
